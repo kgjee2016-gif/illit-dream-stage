@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17172f">
+  <meta name="description" content="Step into an ILLIT-inspired fan concert with an anime stage, music, a customizable lightstick, and a photocard memory game.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" href="data:,">
+  <title>ILLIT Dream Stage — Fan Concert &amp; Games</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f9f4ff;
+      --muted: #b9b2d0;
+      --panel: rgba(32, 29, 61, .78);
+      --line: rgba(255,255,255,.12);
+      --pink: #ff91cf;
+      --lavender: #c6a5ff;
+      --stick-color: #dbb8ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background: #111125;
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app-shell { min-height: 100vh; overflow: hidden; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 76px);
+      background: rgba(17,17,37,.82); border-bottom: 1px solid var(--line); backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 850; letter-spacing: .15em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; color: #22162e; background: linear-gradient(135deg,#ffc6e7,#b6a2ff); font-size: 17px; }
+    .nav { display: flex; gap: 28px; }
+    .nav a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; transition: color .2s; }
+    .nav a:hover { color: white; }
+    .top-pill { padding: 8px 13px; border: 1px solid var(--line); border-radius: 99px; color: #e8dfff; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+    main { width: min(1190px, calc(100% - 40px)); margin: 0 auto; }
+    .hero {
+      position: relative; min-height: 500px; margin: 30px 0 25px; padding: 45px 48px;
+      display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.14); border-radius: 30px;
+      background:
+        radial-gradient(ellipse at 74% 77%, rgba(255,127,198,.26), transparent 36%),
+        radial-gradient(ellipse at 64% 12%, rgba(134,117,255,.3), transparent 40%),
+        linear-gradient(135deg,#292349 0%,#242047 48%,#17182f 100%);
+      box-shadow: 0 30px 80px rgba(0,0,0,.25);
+    }
+    .hero:before, .hero:after { content:""; position:absolute; pointer-events:none; }
+    .hero:before { inset:0; opacity:.34; background-image: radial-gradient(#fff 1px, transparent 1.5px); background-size: 49px 49px; mask-image: linear-gradient(100deg, transparent 10%,#000 85%); }
+    .hero:after { width: 370px; height: 370px; border: 1px solid rgba(255,255,255,.1); border-radius:50%; right: 12%; top: -225px; box-shadow: 0 0 0 28px rgba(255,255,255,.025),0 0 0 56px rgba(255,255,255,.02); }
+    .hero-copy { position:relative; z-index:2; max-width: 420px; }
+    .eyebrow { color: #e8b8ff; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    h1 { margin: 16px 0 12px; font-size: clamp(42px,6vw,72px); line-height: .98; letter-spacing: -.065em; }
+    h1 span { color: #ffc2e4; }
+    .hero-copy p { max-width: 370px; margin: 0; color: #cbc4df; font-size: 14px; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:11px; margin-top:26px; }
+    .concert-console { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin-top:15px; }
+    .concert-console .btn { min-height:39px; }
+    .live-readout { display:inline-flex; align-items:center; gap:7px; color:#d5cde5; font-size:10px; }
+    .live-dot { width:7px; height:7px; border-radius:50%; background:#aaa1bd; }
+    .hero.is-live .live-dot { background:#ff8bc8; box-shadow:0 0 11px #ff8bc8; animation:live-dot 1.1s ease-in-out infinite alternate; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:43px; padding: 0 17px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.07); text-decoration:none; font-size:12px; font-weight:800; cursor:pointer; transition:transform .2s,background .2s; }
+    .btn:hover { transform:translateY(-2px); background:rgba(255,255,255,.13); }
+    .btn.primary { color:#291d37; border-color:transparent; background:linear-gradient(110deg,#ffc2df,#c3adff); }
+    .stage { position:relative; z-index:1; min-height:390px; display:flex; align-items:flex-end; justify-content:center; }
+    .stage-glow { position:absolute; width:76%; height:58%; bottom:3%; border-radius:50%; background:radial-gradient(ellipse,rgba(248,145,212,.35),transparent 70%); filter:blur(15px); }
+    .stage svg { position:relative; width:min(100%,560px); max-height:400px; overflow:visible; filter: drop-shadow(0 10px 24px rgba(8,7,23,.4)); }
+    .beam { transform-origin: 50% 0%; animation: sway 5s ease-in-out infinite alternate; }
+    .beam:nth-child(2) { animation-delay:-2.2s; }
+    .dancer { transform-box:fill-box; transform-origin:50% 100%; animation: groove 1.6s ease-in-out infinite alternate; }
+    .dancer:nth-of-type(even) { animation-delay:-.8s; }
+    .dancer .member-face { display:none; }
+    .dancer.has-member-face .member-face { display:block; }
+    .dancer.has-member-face .face-base,.dancer.has-member-face .face-features { display:none; }
+    .face-customizer { position:relative; margin-top:12px; color:#e7d8f6; }
+    .face-customizer summary { width:max-content; max-width:100%; color:#e3c9ff; font-size:11px; font-weight:800; cursor:pointer; }
+    .face-photo-controls { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .face-photo-control { min-height:32px; padding:0 10px; font-size:10px; }
+    .face-customizer .note { max-width:370px; margin:7px 0 0; }
+    .hero.is-live { box-shadow:0 30px 90px rgba(179,113,255,.2),inset 0 0 70px rgba(243,143,214,.08); }
+    .hero.is-live .stage-glow { animation:stage-pulse 1.8s ease-in-out infinite alternate; }
+    .hero.is-live .beam { animation-duration:2.1s; }
+    .hero.is-live .dancer { animation-duration:.62s; }
+    .hero.song-playing .dancer { animation-duration:.5s; }
+    .dancer .dance-arm { transform-box:fill-box; transform-origin:50% 25%; }
+    .hero.song-playing .dance-arm { animation:arm-wave .48s ease-in-out infinite alternate; }
+    .hero.song-playing .dance-arm.right { animation-delay:-.24s; }
+    .hero.cheering .crowd-person { animation:crowd-bob .28s ease-in-out 3 alternate; }
+    .hero.cheering .audience-light { animation:crowd-glow .45s ease-in-out 3 alternate; }
+    .audience-light circle { fill:var(--crowd-light); }
+    .audience-light path { stroke:#fff; stroke-width:3; stroke-linecap:round; }
+    @keyframes live-dot { to { opacity:.45; } }
+    @keyframes stage-pulse { to { opacity:.62; transform:scale(1.12); } }
+    @keyframes arm-wave { to { rotate:14deg; } }
+    @keyframes crowd-bob { to { translate:0 -5px; } }
+    @keyframes crowd-glow { to { filter:brightness(1.8) drop-shadow(0 0 7px var(--crowd-light)); } }
+    @keyframes sway { from { transform:rotate(-8deg); opacity:.25; } to { transform:rotate(8deg); opacity:.6; } }
+    @keyframes groove { from { translate:0 0; rotate:-2deg; } to { translate:0 -7px; rotate:2deg; } }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+    .section { margin: 24px 0; padding: 27px; border:1px solid var(--line); border-radius:25px; background:linear-gradient(140deg,rgba(36,33,66,.85),rgba(26,25,48,.9)); }
+    .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:22px; }
+    .section-heading h2 { margin:4px 0 0; font-size:25px; letter-spacing:-.04em; }
+    .section-heading p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .micro { color:#d5aafa; font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .music-layout { display:grid; grid-template-columns:1.04fr .96fr; gap:25px; }
+    .now-playing { min-height:235px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; border:1px solid rgba(255,255,255,.12); border-radius:20px; background:radial-gradient(ellipse at 18% 0%,rgba(253,167,213,.24),transparent 50%),linear-gradient(145deg,#38305d,#221f42); }
+    .now-top { display:flex; justify-content:space-between; align-items:center; color:#d3cce4; font-size:11px; }
+    .video-frame { width:100%; margin:10px 0; overflow:hidden; border-radius:13px; background:#0b0b16; aspect-ratio:16/9; }
+    .video-frame iframe { width:100%; height:100%; border:0; }
+    .player-caption { color:#c6bdd9; font-size:11px; }
+    .playlist { display:flex; flex-direction:column; justify-content:center; padding:16px 3px; }
+    .playlist-head { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+    .playlist-head strong { font-size:17px; }
+    .radio-details { margin:0; color:#c6bdd9; font-size:12px; }
+    .radio-badge { display:inline-flex; align-items:center; gap:7px; width:max-content; margin:14px 0 0; padding:7px 10px; border:1px solid rgba(255,255,255,.13); border-radius:99px; color:#f1d8ff; font-size:10px; }
+    .radio-dot { width:7px; height:7px; border-radius:50%; background:#ff8bc8; box-shadow:0 0 9px #ff8bc8; }
+    .note { margin:12px 0 0; color:#a9a0bc; font-size:10px; }
+    .fun-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .toy-card { position:relative; min-height:390px; padding:22px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.035); overflow:hidden; }
+    .toy-card h3 { margin:3px 0 3px; font-size:19px; letter-spacing:-.03em; }
+    .toy-card .sub { margin:0; color:var(--muted); font-size:11px; }
+    .lightstick-area { height:225px; display:flex; align-items:center; justify-content:center; overflow:visible; }
+    .lightstick { position:relative; width:140px; height:210px; filter:drop-shadow(0 0 24px color-mix(in srgb,var(--stick-color),transparent 60%)); transition:filter .25s; }
+    .lightstick .orb { position:absolute; top:0; left:18px; width:104px; height:100px; overflow:visible; filter:drop-shadow(0 0 11px var(--stick-color)); }
+    .lightstick .orb-shape { fill:var(--stick-color); fill-opacity:.79; stroke:#fff; stroke-width:3.2; transition:fill .2s; }
+    .lightstick .orb-glint { fill:#fff; fill-opacity:.58; }
+    .lightstick .orb-mark { fill:#fff; font-size:11px; font-weight:900; letter-spacing:1px; text-anchor:middle; }
+    .lightstick .neck { position:absolute; top:87px; left:50px; width:40px; height:21px; border:1px solid #fff; border-radius:7px; background:linear-gradient(90deg,#f9efff,#baa7d8,#fff); }
+    .lightstick .handle { position:absolute; top:105px; left:43px; width:54px; height:83px; border:2px solid rgba(255,255,255,.88); border-radius:9px 9px 18px 18px; background:linear-gradient(90deg,#ffffff6b,#eedbff9c 45%,#ffffff2e); box-shadow:inset 0 0 10px #fff5; }
+    .lightstick .handle:before { content:""; position:absolute; top:8px; left:6px; width:38px; height:10px; border:1px solid #fff9; border-radius:9px; }
+    .lightstick .handle:after { content:"ILLIT"; position:absolute; top:34px; left:0; width:100%; color:#fff; font-size:8px; font-weight:900; letter-spacing:.08em; text-align:center; text-shadow:0 1px 5px #302243; }
+    .lightstick-photo { position:absolute; z-index:1; inset:0; display:none; width:100%; height:100%; object-fit:contain; }
+    .lightstick.photo-mode .lightstick-photo { display:block; }
+    .lightstick.photo-mode .orb,.lightstick.photo-mode .neck,.lightstick.photo-mode .handle { display:none; }
+    .drawing-canvas { position:absolute; z-index:3; inset:0; width:140px; height:210px; cursor:crosshair; touch-action:none; }
+    .keychains { position:absolute; z-index:4; inset:0; overflow:visible; pointer-events:none; }
+    .keychain-charm { position:absolute; width:27px; height:29px; display:grid; place-items:center; border:1px solid #fff9; border-radius:9px 9px 12px 12px; background:linear-gradient(145deg,#fff8,#d5b9ef99); box-shadow:0 3px 8px #1114; font-size:17px; animation:charm-swing 1.8s ease-in-out infinite alternate; transform-origin:50% -9px; }
+    .keychain-charm:before { content:""; position:absolute; left:10px; top:-10px; width:5px; height:7px; border:2px solid #f5dcad; border-radius:50%; }
+    .keychain-charm:after { content:""; position:absolute; left:12px; top:-3px; height:4px; border-left:1px solid #f5dcad; }
+    @keyframes charm-swing { to { rotate:8deg; } }
+    .swatches,.decorations { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; }
+    .swatch { width:25px; height:25px; border:2px solid rgba(255,255,255,.55); border-radius:50%; cursor:pointer; transition:transform .2s; }
+    .swatch:hover { transform:scale(1.15); }
+    .decorations { margin-top:11px; }
+    .deco { min-width:35px; height:31px; border:1px solid var(--line); border-radius:99px; background:rgba(255,255,255,.06); cursor:pointer; font-size:14px; }
+    .deco:hover,.deco:focus-visible { border-color:#f0a9db; background:#ee9bdc33; }
+    .drawing-tools { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px; margin-top:12px; color:var(--muted); font-size:10px; }
+    .drawing-tools input[type=color] { width:30px; height:26px; padding:2px; border:1px solid var(--line); border-radius:8px; background:transparent; cursor:pointer; }
+    .drawing-tools input[type=range] { width:78px; accent-color:#f8a9d8; cursor:pointer; }
+    .drawing-tools .deco { min-width:0; padding:0 9px; font-size:10px; }
+    .upload-button { position:relative; overflow:hidden; }
+    .upload-button input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .memory-toolbar { display:flex; align-items:center; gap:8px; }
+    .memory-toolbar .btn { min-height:34px; padding:0 12px; font-size:10px; }
+    .memory-status { margin:0 0 12px; color:#d0c8de; font-size:11px; }
+    .memory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    .memory-card { position:relative; aspect-ratio:1.24; min-height:60px; padding:0; border:1px solid rgba(255,255,255,.15); border-radius:12px; background:linear-gradient(145deg,#4c3b72,#292343); cursor:pointer; overflow:hidden; transform-style:preserve-3d; transition:transform .25s, opacity .2s; }
+    .memory-card:before { content:"✦"; position:absolute; inset:0; display:grid; place-items:center; color:#f1d4ff; font-size:21px; text-shadow:0 0 12px #fff7; }
+    .memory-card.open { transform:rotateY(180deg); background:#fff; }
+    .memory-card.open:before,.memory-card.matched:before { display:none; }
+    .memory-card img { width:100%; height:100%; object-fit:cover; transform:rotateY(180deg); }
+    .memory-card .demo-face { display:grid; width:100%; height:100%; place-items:center; font-size:24px; transform:rotateY(180deg); }
+    .memory-card.matched { opacity:.48; cursor:default; border-color:#f6aee0; }
+    .memory-foot { margin:10px 0 0; color:#a9a0bc; font-size:10px; }
+    .footer { padding:18px 0 35px; color:#8f88a8; font-size:10px; text-align:center; }
+    .toast { position:fixed; right:22px; bottom:22px; z-index:10; max-width:330px; padding:12px 16px; border:1px solid var(--line); border-radius:13px; color:#fff; background:#2b2548; box-shadow:0 12px 35px #08071866; opacity:0; transform:translateY(10px); pointer-events:none; transition:.25s; font-size:12px; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    @media (max-width:760px) {
+      .topbar { height:62px; padding:0 18px; }
+      .nav { gap:14px; } .nav a { font-size:11px; }
+      .top-pill { display:none; }
+      main { width:min(100% - 26px,600px); }
+      .hero { grid-template-columns:1fr; padding:33px 25px 0; gap:0; }
+      .hero-copy { max-width:none; }
+      .stage { min-height:280px; margin-top:4px; }
+      .stage svg { max-height:285px; }
+      .music-layout,.fun-grid { grid-template-columns:1fr; }
+      .face-photo-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .face-photo-control { padding:0 5px; }
+      .section { padding:20px; }
+      .toy-card { min-height:360px; }
+    }
+    @media (max-width:430px) {
+      .brand { font-size:12px; }
+      .brand-mark { width:30px; height:30px; }
+      .nav { gap:10px; }
+      .nav a { font-size:10px; }
+      .section-heading { align-items:flex-start; flex-direction:column; }
+      .memory-toolbar { align-self:stretch; }
+      .hero { border-radius:22px; }
+      .hero-actions .btn { min-height:39px; padding:0 12px; font-size:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" style="color:inherit;text-decoration:none"><span class="brand-mark">✦</span> DREAM STAGE</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#stage">Stage</a><a href="#music">Music</a><a href="#play">Play zone</a>
+      </nav>
+      <span class="top-pill">fan-made experience</span>
+    </header>
+    <main>
+      <section class="hero" id="stage">
+        <div class="hero-copy">
+          <div class="eyebrow">Your front-row daydream</div>
+          <h1>Meet me<br>on the <span>stage.</span></h1>
+          <p>Turn up the lights, pick your soundtrack, and make this little corner of the concert yours.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#music">♫ &nbsp;Open the setlist</a>
+            <a class="btn" href="#play">✦ &nbsp;Make some magic</a>
+          </div>
+          <div class="concert-console" aria-label="Concert controls">
+            <button class="btn primary" id="concert-toggle" type="button" aria-pressed="false">▶ Start concert</button>
+            <button class="btn" id="cheer-button" type="button">♡ Cheer!</button>
+            <span class="live-readout"><span class="live-dot" aria-hidden="true"></span><span id="concert-status" aria-live="polite">Waiting for the crowd</span></span>
+          </div>
+          <details class="face-customizer">
+            <summary>Put real ILLIT faces on the anime performers</summary>
+            <div class="face-photo-controls" aria-label="Member photo uploads">
+              <label class="btn face-photo-control upload-button">Yunah<input type="file" accept="image/*" data-member-photo="Yunah" aria-label="Upload Yunah photo"></label>
+              <label class="btn face-photo-control upload-button">Minju<input type="file" accept="image/*" data-member-photo="Minju" aria-label="Upload Minju photo"></label>
+              <label class="btn face-photo-control upload-button">Moka<input type="file" accept="image/*" data-member-photo="Moka" aria-label="Upload Moka photo"></label>
+              <label class="btn face-photo-control upload-button">Wonhee<input type="file" accept="image/*" data-member-photo="Wonhee" aria-label="Upload Wonhee photo"></label>
+              <label class="btn face-photo-control upload-button">Iroha<input type="file" accept="image/*" data-member-photo="Iroha" aria-label="Upload Iroha photo"></label>
+              <button class="btn face-photo-control" id="clear-member-photos" type="button">Clear faces</button>
+            </div>
+            <p class="note">Choose a photo you have permission to use for each member. Photos stay on your device.</p>
+          </details>
+        </div>
+        <div class="stage" aria-label="Anime-inspired performers on a live concert stage with a cheering crowd">
+          <div class="stage-glow"></div>
+          <svg viewBox="0 0 560 420" role="img" aria-hidden="true">
+            <defs>
+              <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#f8a6dc" stop-opacity=".42"/><stop offset="1" stop-color="#9279f8" stop-opacity=".03"/></linearGradient>
+              <linearGradient id="hair" x2="1" y2="1"><stop stop-color="#fff0fa"/><stop offset="1" stop-color="#c7a6ff"/></linearGradient>
+              <clipPath id="face-yunah"><ellipse cx="57" cy="42" rx="22" ry="25"/></clipPath>
+              <clipPath id="face-minju"><ellipse cx="57" cy="42" rx="22" ry="25"/></clipPath>
+              <clipPath id="face-moka"><ellipse cx="57" cy="42" rx="22" ry="25"/></clipPath>
+              <clipPath id="face-wonhee"><ellipse cx="57" cy="42" rx="22" ry="25"/></clipPath>
+              <clipPath id="face-iroha"><ellipse cx="57" cy="42" rx="22" ry="25"/></clipPath>
+            </defs>
+            <g opacity=".5">
+              <path class="beam" d="M75 5 205 302 143 302Z" fill="#edb4ff" opacity=".22"/>
+              <path class="beam" d="M420 0 308 302 367 302Z" fill="#ffc0e4" opacity=".24"/>
+              <path class="beam" d="M265 10 260 290 304 290Z" fill="#aaa2ff" opacity=".21"/>
+            </g>
+            <path d="M28 312 Q280 276 532 312 L560 375 Q280 350 0 375Z" fill="url(#floor)"/>
+            <path d="M38 321 Q280 296 522 321" stroke="#ffd0ed" stroke-opacity=".6" fill="none"/>
+            <g fill="#fff" opacity=".8"><circle cx="92" cy="82" r="2"/><circle cx="479" cy="93" r="2.4"/><circle cx="369" cy="48" r="1.8"/><circle cx="196" cy="42" r="1.7"/><path d="m122 125 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="m445 166 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+            <!-- Stylized performers use local member photos only when the user adds them. -->
+            <g class="dancer" data-member="Yunah" transform="translate(95 145)">
+              <path d="M35 86 Q5 105 13 145 L4 188 42 188 52 140 70 188 105 188 88 137 Q102 104 76 85Z" fill="#f3a5d4"/>
+              <path d="M29 33 Q30 2 62 6 Q92 10 82 48 L76 67 34 63Z" fill="url(#hair)"/>
+              <ellipse class="face-base" cx="57" cy="42" rx="22" ry="25" fill="#ffe1df"/>
+              <image class="member-face" data-face="Yunah" x="35" y="17" width="44" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-yunah)"/>
+              <path d="M34 38 Q30 13 57 13 Q78 12 82 34 Q69 26 59 22 Q48 36 34 38Z" fill="#8b6b9f"/>
+              <path class="dance-arm left" d="M39 88 21 112 6 91" stroke="#ffe1df" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="dance-arm right" d="M77 88 94 66 111 74" stroke="#ffe1df" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="face-features" d="M45 43h4m18 0h4" stroke="#57415f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="dancer" data-member="Minju" transform="translate(183 118) scale(1.08)">
+              <path d="M35 86 Q5 105 13 145 L4 188 42 188 52 140 70 188 105 188 88 137 Q102 104 76 85Z" fill="#bea8ff"/>
+              <path d="M28 33 Q26 1 61 5 Q94 8 83 48 L77 67 33 63Z" fill="url(#hair)"/>
+              <ellipse class="face-base" cx="57" cy="42" rx="22" ry="25" fill="#ffe4dd"/>
+              <image class="member-face" data-face="Minju" x="35" y="17" width="44" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-minju)"/>
+              <path d="M33 39 Q28 11 59 12 Q79 13 82 35 Q68 27 59 23 Q46 35 33 39Z" fill="#6f5e91"/>
+              <path class="dance-arm left" d="M39 88 20 65 6 75" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="dance-arm right" d="M77 88 95 109 111 98" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="face-features" d="M45 43h4m18 0h4" stroke="#57415f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="dancer" data-member="Moka" transform="translate(275 143)">
+              <path d="M35 86 Q5 105 13 145 L4 188 42 188 52 140 70 188 105 188 88 137 Q102 104 76 85Z" fill="#f3d09d"/>
+              <path d="M28 33 Q27 2 60 5 Q95 8 83 49 L77 67 33 63Z" fill="url(#hair)"/>
+              <ellipse class="face-base" cx="57" cy="42" rx="22" ry="25" fill="#ffe4dd"/>
+              <image class="member-face" data-face="Moka" x="35" y="17" width="44" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-moka)"/>
+              <path d="M33 37 Q29 13 57 12 Q82 13 82 38 Q70 27 57 23 Q46 37 33 37Z" fill="#a67883"/>
+              <path class="dance-arm left" d="M39 88 18 105 4 91" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="dance-arm right" d="M77 88 93 66 108 72" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="face-features" d="M45 43h4m18 0h4" stroke="#57415f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="dancer" data-member="Wonhee" transform="translate(366 125) scale(1.04)">
+              <path d="M35 86 Q5 105 13 145 L4 188 42 188 52 140 70 188 105 188 88 137 Q102 104 76 85Z" fill="#90c5d6"/>
+              <path d="M28 33 Q28 2 61 5 Q94 8 83 48 L77 67 33 63Z" fill="url(#hair)"/>
+              <ellipse class="face-base" cx="57" cy="42" rx="22" ry="25" fill="#ffe4dd"/>
+              <image class="member-face" data-face="Wonhee" x="35" y="17" width="44" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-wonhee)"/>
+              <path d="M34 38 Q30 13 58 12 Q79 13 82 36 Q68 28 59 23 Q45 37 34 38Z" fill="#655c89"/>
+              <path class="dance-arm left" d="M39 88 20 106 5 97" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="dance-arm right" d="M77 88 94 64 109 70" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="face-features" d="M45 43h4m18 0h4" stroke="#57415f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="dancer" data-member="Iroha" transform="translate(448 151) scale(.9)">
+              <path d="M35 86 Q5 105 13 145 L4 188 42 188 52 140 70 188 105 188 88 137 Q102 104 76 85Z" fill="#d39fe5"/>
+              <path d="M28 33 Q28 2 61 5 Q94 8 83 48 L77 67 33 63Z" fill="url(#hair)"/>
+              <ellipse class="face-base" cx="57" cy="42" rx="22" ry="25" fill="#ffe4dd"/>
+              <image class="member-face" data-face="Iroha" x="35" y="17" width="44" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-iroha)"/>
+              <path d="M34 38 Q30 12 59 12 Q80 13 82 36 Q68 28 59 22 Q45 36 34 38Z" fill="#896997"/>
+              <path class="dance-arm left" d="M39 88 21 68 6 77" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="dance-arm right" d="M77 88 94 105 108 93" stroke="#ffe4dd" stroke-width="12" stroke-linecap="round" fill="none"/>
+              <path class="face-features" d="M45 43h4m18 0h4" stroke="#57415f" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g class="crowd">
+              <g class="crowd-person" fill="#151329">
+                <circle cx="18" cy="366" r="20"/><path d="M-10 420v-16q0-25 28-25t28 25v16Z"/>
+                <circle cx="90" cy="372" r="17"/><path d="M65 420v-13q0-22 25-22t25 22v13Z"/>
+                <circle cx="166" cy="366" r="20"/><path d="M137 420v-16q0-25 29-25t29 25v16Z"/>
+                <circle cx="250" cy="372" r="17"/><path d="M225 420v-13q0-22 25-22t25 22v13Z"/>
+                <circle cx="332" cy="366" r="20"/><path d="M303 420v-16q0-25 29-25t29 25v16Z"/>
+                <circle cx="414" cy="372" r="17"/><path d="M389 420v-13q0-22 25-22t25 22v13Z"/>
+                <circle cx="490" cy="366" r="20"/><path d="M461 420v-16q0-25 29-25t29 25v16Z"/>
+                <circle cx="555" cy="374" r="18"/><path d="M529 420v-13q0-22 26-22t26 22v13Z"/>
+              </g>
+              <g class="audience-light" style="--crowd-light:#ff9ccc"><circle cx="57" cy="314" r="8"/><path d="M57 323v28"/></g>
+              <g class="audience-light" style="--crowd-light:#bfa5ff"><circle cx="132" cy="298" r="8"/><path d="M132 307v40"/></g>
+              <g class="audience-light" style="--crowd-light:#93d9ff"><circle cx="218" cy="316" r="8"/><path d="M218 325v25"/></g>
+              <g class="audience-light" style="--crowd-light:#ffe58e"><circle cx="300" cy="298" r="8"/><path d="M300 307v40"/></g>
+              <g class="audience-light" style="--crowd-light:#a3edc6"><circle cx="382" cy="315" r="8"/><path d="M382 324v27"/></g>
+              <g class="audience-light" style="--crowd-light:#ff9ccc"><circle cx="466" cy="297" r="8"/><path d="M466 306v42"/></g>
+              <g class="audience-light" style="--crowd-light:#bfa5ff"><circle cx="535" cy="314" r="8"/><path d="M535 323v30"/></g>
+            </g>
+            <g fill="#ffcced"><circle cx="48" cy="339" r="4"/><circle cx="130" cy="353" r="3"/><circle cx="426" cy="348" r="4"/><circle cx="506" cy="330" r="3"/></g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section" id="music">
+        <div class="section-heading">
+          <div><div class="micro">Your personal setlist</div><h2>Music, in your own orbit</h2><p>Play the YouTube mix you shared, right here in the stage.</p></div>
+          <span class="micro">01 / listen</span>
+        </div>
+        <div class="music-layout">
+          <div class="now-playing">
+            <div class="now-top"><span>NOW PLAYING · YOUTUBE</span><span>CONTROLS INCLUDED</span></div>
+            <div class="video-frame">
+              <iframe
+                id="youtube-player"
+                src="https://www.youtube-nocookie.com/embed/bMhDJ0S0OBA?list=RDEMaozqHNyrpCBJawVzD16-2A&amp;start_radio=1&amp;rel=0&amp;enablejsapi=1"
+                title="YouTube radio mix"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>
+            </div>
+            <div class="player-caption">Play the mix here; the anime performers start dancing while the song plays.</div>
+          </div>
+          <div class="playlist">
+            <div class="micro">Your YouTube radio mix</div>
+            <div class="playlist-head"><strong>Ready for the show?</strong></div>
+            <p class="radio-details">Your shared YouTube mix is embedded above. You can listen here without uploading audio files; YouTube provides the playback and queue controls.</p>
+            <span class="radio-badge"><span class="radio-dot"></span> Streams directly from YouTube</span>
+            <a class="btn" href="https://www.youtube.com/watch?v=bMhDJ0S0OBA&amp;list=RDEMaozqHNyrpCBJawVzD16-2A&amp;start_radio=1" target="_blank" rel="noopener noreferrer" style="width:max-content;margin-top:18px">Open mix on YouTube ↗</a>
+            <p class="note">The linked radio queue may include related tracks selected by YouTube.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="play">
+        <div class="section-heading">
+          <div><div class="micro">Take a little break</div><h2>Make the night yours</h2><p>Give your lightstick a glow-up, then flip a few photocards.</p></div>
+          <span class="micro">02 / play</span>
+        </div>
+        <div class="fun-grid">
+          <article class="toy-card">
+            <div class="micro">Glow lab</div><h3>Lightstick fidget</h3><p class="sub">Add a real photo, doodle on it, then load it with charms.</p>
+            <div class="lightstick-area">
+              <div class="lightstick" id="lightstick">
+                <img class="lightstick-photo" id="lightstick-photo" alt="Your lightstick photo">
+                <svg class="orb" viewBox="0 0 104 100" aria-label="Heart-crystal lightstick head">
+                  <path class="orb-shape" d="M52 91C43 82 7 56 7 32 7 17 18 7 32 9c9 1 16 7 20 15 4-8 11-14 20-15 14-2 25 8 25 23 0 24-36 50-45 59Z"/>
+                  <path class="orb-glint" d="M24 24c4-7 12-9 18-6-5 2-9 6-12 12-3 6-4 12-3 17-6-5-7-15-3-23Z"/>
+                  <text class="orb-mark" x="52" y="58">ILLIT</text>
+                </svg>
+                <div class="neck"></div><div class="handle"></div>
+                <canvas class="drawing-canvas" id="lightstick-drawing" width="280" height="420" aria-label="Draw decorations on your lightstick"></canvas>
+                <div class="keychains" id="keychains" aria-label="Attached keychains"></div>
+              </div>
+            </div>
+            <div class="swatches" aria-label="Lightstick colors">
+              <button class="swatch" style="background:#ff9ccc" data-color="#ff9ccc" aria-label="Pink"></button>
+              <button class="swatch" style="background:#c9a4ff" data-color="#c9a4ff" aria-label="Lavender"></button>
+              <button class="swatch" style="background:#92d8ff" data-color="#92d8ff" aria-label="Blue"></button>
+              <button class="swatch" style="background:#9df0c0" data-color="#9df0c0" aria-label="Mint"></button>
+              <button class="swatch" style="background:#ffe58e" data-color="#ffe58e" aria-label="Yellow"></button>
+              <button class="swatch" style="background:#fff" data-color="#ffffff" aria-label="White"></button>
+            </div>
+            <div class="decorations" aria-label="Add keychains">
+              <button class="deco" data-charm="💖" aria-label="Add heart keychain">💖 heart</button>
+              <button class="deco" data-charm="⭐" aria-label="Add star keychain">⭐ star</button>
+              <button class="deco" data-charm="🎀" aria-label="Add bow keychain">🎀 bow</button>
+              <button class="deco" data-charm="🌙" aria-label="Add moon keychain">🌙 moon</button>
+              <button class="deco" data-charm="🐰" aria-label="Add bunny keychain">🐰 bunny</button>
+            </div>
+            <div class="drawing-tools" aria-label="Drawing controls">
+              <label class="btn upload-button">📷 Use real photo<input id="lightstick-photo-file" type="file" accept="image/*" aria-label="Upload a lightstick photo"></label>
+              <button class="deco" id="reset-lightstick-photo" type="button">Use illustration</button>
+              <label for="draw-color">Pen</label><input id="draw-color" type="color" value="#ffffff" aria-label="Pen color">
+              <label for="draw-size">Size</label><input id="draw-size" type="range" min="2" max="14" value="5" aria-label="Pen size">
+              <button class="deco" id="undo-keychain" type="button">Undo charm</button>
+              <button class="deco" id="clear-drawing" type="button">Clear doodles</button>
+            </div>
+            <p class="note" style="text-align:center">Choose a photo or copy an image and press Ctrl+V. It stays on your device.</p>
+          </article>
+          <article class="toy-card">
+            <div class="section-heading" style="margin-bottom:10px">
+              <div><div class="micro">Flip & find</div><h3>Photocard memory match</h3><p class="sub">Match the pairs before the confetti fades.</p></div>
+            </div>
+            <div class="memory-toolbar">
+              <button class="btn" id="new-game">↻ New game</button>
+              <label class="btn upload-button">＋ Add photocards<input id="photo-files" type="file" accept="image/*" multiple aria-label="Add local photocard images"></label>
+            </div>
+            <p class="memory-status" id="memory-status" aria-live="polite">Matches: 0 / 6 · Moves: 0</p>
+            <div class="memory-grid" id="memory-grid" aria-label="Photocard matching game"></div>
+            <p class="memory-foot">Add photos you own or have permission to use. Images stay on your device and are never uploaded.</p>
+          </article>
+        </div>
+      </section>
+      <footer class="footer">An unofficial fan-made concept. Not affiliated with ILLIT or BELIFT LAB. Audio and photos are not included.</footer>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <script>
+    let toastTimer;
+    const toast = document.querySelector("#toast");
+    const safeText = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+    const hero = document.querySelector(".hero");
+    const concertToggle = document.querySelector("#concert-toggle");
+    const concertStatus = document.querySelector("#concert-status");
+    let cheers = 0;
+    let cheerTimer;
+    let songPlaying = false;
+    let showOverride = null;
+    function updateShowState(message) {
+      const live = showOverride === null ? songPlaying : showOverride;
+      hero.classList.toggle("is-live", live);
+      hero.classList.toggle("song-playing", songPlaying && live);
+      concertToggle.setAttribute("aria-pressed", String(live));
+      concertToggle.textContent = live ? "Ⅱ Pause show" : "▶ Start concert";
+      concertStatus.textContent = message;
+    }
+    concertToggle.addEventListener("click", () => {
+      showOverride = !hero.classList.contains("is-live");
+      updateShowState(showOverride ? "The show is live!" : songPlaying ? "Show paused · song still playing" : "Show paused");
+    });
+    document.querySelector("#cheer-button").addEventListener("click", () => {
+      if (!hero.classList.contains("is-live")) {
+        showOverride = true;
+      }
+      cheers++;
+      hero.classList.add("cheering");
+      updateShowState(`The crowd is cheering · ${cheers}`);
+      clearTimeout(cheerTimer);
+      cheerTimer = setTimeout(() => hero.classList.remove("cheering"), 1400);
+    });
+    const youtubeFrame = document.querySelector("#youtube-player");
+    const youtubeUrl = new URL(youtubeFrame.src);
+    youtubeUrl.searchParams.set("enablejsapi", "1");
+    if (location.origin !== "null") youtubeUrl.searchParams.set("origin", location.origin);
+    youtubeFrame.src = youtubeUrl.href;
+    window.onYouTubeIframeAPIReady = () => {
+      new YT.Player(youtubeFrame, {
+        events: {
+          onStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              songPlaying = true;
+              const title = event.target.getVideoData()?.title;
+              updateShowState(title ? `Dancing to ${title}` : "Dancing to the song!");
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              songPlaying = false;
+              updateShowState(showOverride === true ? "Show is live · song paused" : "Song paused · waiting for music");
+            }
+          }
+        }
+      });
+    };
+    const youtubeApi = document.createElement("script");
+    youtubeApi.src = "https://www.youtube.com/iframe_api";
+    youtubeApi.async = true;
+    youtubeApi.onerror = () => {
+      concertStatus.textContent = "If song sync is unavailable, use Start concert.";
+    };
+    document.head.append(youtubeApi);
+    const memberPhotoUrls = new Map();
+    document.querySelectorAll("[data-member-photo]").forEach((input) => input.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const member = event.target.dataset.memberPhoto;
+      const dancer = document.querySelector(`[data-member="${member}"]`);
+      const image = document.querySelector(`[data-face="${member}"]`);
+      const nextUrl = URL.createObjectURL(file);
+      image.onload = () => {
+        const previousUrl = memberPhotoUrls.get(member);
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        memberPhotoUrls.set(member, nextUrl);
+        dancer.classList.add("has-member-face");
+        showToast(`${member}'s photo is on stage.`);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(nextUrl);
+        showToast("That image could not be opened. Try another photo.");
+      };
+      image.setAttribute("href", nextUrl);
+      event.target.value = "";
+    }));
+    document.querySelector("#clear-member-photos").addEventListener("click", () => {
+      document.querySelectorAll(".member-face").forEach((image) => image.removeAttribute("href"));
+      document.querySelectorAll(".dancer").forEach((dancer) => dancer.classList.remove("has-member-face"));
+      memberPhotoUrls.forEach((url) => URL.revokeObjectURL(url));
+      memberPhotoUrls.clear();
+      showToast("The anime faces are back.");
+    });
+    document.querySelectorAll(".swatch").forEach((button) => button.addEventListener("click", () => {
+      document.documentElement.style.setProperty("--stick-color", button.dataset.color);
+    }));
+    document.querySelectorAll(".deco[data-charm]").forEach((button) => button.addEventListener("click", () => {
+      const charms = document.querySelector("#keychains");
+      const index = charms.childElementCount;
+      const charm = document.createElement("span");
+      charm.className = "keychain-charm";
+      charm.textContent = button.dataset.charm;
+      charm.setAttribute("aria-label", `${button.getAttribute("aria-label").replace("Add ", "")} charm`);
+      charm.style.left = `${97 + (index % 2) * 18}px`;
+      charm.style.top = `${119 + Math.floor(index / 2) * 27}px`;
+      charms.append(charm);
+    }));
+    document.querySelector("#undo-keychain").addEventListener("click", () => {
+      document.querySelector("#keychains").lastElementChild?.remove();
+    });
+    const lightstickPhoto = document.querySelector("#lightstick-photo");
+    let lightstickPhotoUrl;
+    function setLightstickPhoto(file) {
+      if (!file?.type.startsWith("image/")) {
+        showToast("Choose an image file for your lightstick photo.");
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      lightstickPhoto.onload = () => {
+        if (lightstickPhotoUrl) URL.revokeObjectURL(lightstickPhotoUrl);
+        lightstickPhotoUrl = nextUrl;
+        document.querySelector("#lightstick").classList.add("photo-mode");
+        showToast("Real lightstick photo added. Your doodles and keychains stay on top.");
+      };
+      lightstickPhoto.onerror = () => {
+        URL.revokeObjectURL(nextUrl);
+        showToast("That image could not be opened. Try another photo.");
+      };
+      lightstickPhoto.src = nextUrl;
+    }
+    document.querySelector("#lightstick-photo-file").addEventListener("change", (event) => {
+      setLightstickPhoto(event.target.files[0]);
+      event.target.value = "";
+    });
+    document.querySelector("#reset-lightstick-photo").addEventListener("click", () => {
+      lightstickPhoto.removeAttribute("src");
+      document.querySelector("#lightstick").classList.remove("photo-mode");
+      if (lightstickPhotoUrl) URL.revokeObjectURL(lightstickPhotoUrl);
+      lightstickPhotoUrl = undefined;
+    });
+    document.addEventListener("paste", (event) => {
+      if (event.target instanceof HTMLElement && event.target.closest("input,textarea,[contenteditable=true]")) return;
+      const imageItem = [...(event.clipboardData?.items ?? [])].find((item) => item.type.startsWith("image/"));
+      const image = imageItem?.getAsFile();
+      if (image) {
+        event.preventDefault();
+        setLightstickPhoto(image);
+      }
+    });
+    const drawingCanvas = document.querySelector("#lightstick-drawing");
+    const drawingContext = drawingCanvas.getContext("2d");
+    drawingContext.scale(2, 2);
+    drawingContext.lineCap = "round";
+    drawingContext.lineJoin = "round";
+    let drawing = false;
+    let lastPoint;
+    function drawingPoint(event) {
+      const bounds = drawingCanvas.getBoundingClientRect();
+      return { x: (event.clientX - bounds.left) * drawingCanvas.clientWidth / bounds.width, y: (event.clientY - bounds.top) * drawingCanvas.clientHeight / bounds.height };
+    }
+    drawingCanvas.addEventListener("pointerdown", (event) => {
+      drawing = true;
+      drawingCanvas.setPointerCapture(event.pointerId);
+      lastPoint = drawingPoint(event);
+    });
+    drawingCanvas.addEventListener("pointermove", (event) => {
+      if (!drawing) return;
+      const point = drawingPoint(event);
+      drawingContext.strokeStyle = document.querySelector("#draw-color").value;
+      drawingContext.lineWidth = Number(document.querySelector("#draw-size").value);
+      drawingContext.beginPath();
+      drawingContext.moveTo(lastPoint.x, lastPoint.y);
+      drawingContext.lineTo(point.x, point.y);
+      drawingContext.stroke();
+      lastPoint = point;
+    });
+    function stopDrawing() { drawing = false; lastPoint = undefined; }
+    drawingCanvas.addEventListener("pointerup", stopDrawing);
+    drawingCanvas.addEventListener("pointercancel", stopDrawing);
+    document.querySelector("#clear-drawing").addEventListener("click", () => {
+      drawingContext.clearRect(0, 0, drawingCanvas.clientWidth, drawingCanvas.clientHeight);
+    });
+
+    const demoFaces = ["🌙", "🦋", "🌷", "✨", "🍒", "☁️"];
+    let photoFaces = [];
+    let gameCards = [];
+    let flipped = [];
+    let lockBoard = false;
+    let moves = 0;
+    let matches = 0;
+    function makeGame() {
+      const faces = [...photoFaces.slice(0, 6)];
+      const demoNeeded = Math.max(0, 6 - faces.length);
+      for (let i = 0; i < demoNeeded; i++) faces.push({ demo: demoFaces[(i + photoFaces.length) % demoFaces.length], id: `demo-${i}` });
+      gameCards = [...faces, ...faces].map((face, i) => ({ face, pair: face.id || `photo-${i % 6}`, key: `${Date.now()}-${i}`, open: false, matched: false }));
+      gameCards.sort(() => Math.random() - .5);
+      flipped = [];
+      lockBoard = false;
+      moves = 0;
+      matches = 0;
+      drawCards();
+      updateMemoryStatus();
+    }
+    function drawCards() {
+      const grid = document.querySelector("#memory-grid");
+      grid.innerHTML = "";
+      gameCards.forEach((card, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `memory-card${card.open ? " open" : ""}${card.matched ? " matched" : ""}`;
+        button.setAttribute("aria-label", card.open || card.matched ? "Revealed photocard" : "Face-down photocard");
+        if (card.open || card.matched) {
+          if (card.face.url) {
+            const image = document.createElement("img");
+            image.src = card.face.url;
+            image.alt = "Photocard";
+            button.append(image);
+          } else {
+            const face = document.createElement("span");
+            face.className = "demo-face";
+            face.textContent = card.face.demo;
+            button.append(face);
+          }
+        }
+        button.disabled = card.matched;
+        button.addEventListener("click", () => flipCard(index));
+        grid.append(button);
+      });
+    }
+    function updateMemoryStatus() {
+      const photoCount = Math.min(photoFaces.length, 6);
+      document.querySelector("#memory-status").textContent = matches === 6
+        ? `You found every pair in ${moves} moves!`
+        : `Matches: ${matches} / 6 · Moves: ${moves}${photoCount ? ` · Your photos: ${photoCount}` : ""}`;
+    }
+    function flipCard(index) {
+      if (lockBoard || gameCards[index].open || gameCards[index].matched) return;
+      gameCards[index].open = true;
+      flipped.push(index);
+      drawCards();
+      if (flipped.length === 2) {
+        moves++;
+        const [first, second] = flipped;
+        if (gameCards[first].pair === gameCards[second].pair) {
+          gameCards[first].matched = gameCards[second].matched = true;
+          matches++;
+          flipped = [];
+          updateMemoryStatus();
+          drawCards();
+        } else {
+          lockBoard = true;
+          updateMemoryStatus();
+          setTimeout(() => {
+            gameCards[first].open = gameCards[second].open = false;
+            flipped = [];
+            lockBoard = false;
+            drawCards();
+          }, 850);
+        }
+      }
+    }
+    document.querySelector("#new-game").addEventListener("click", makeGame);
+    document.querySelector("#photo-files").addEventListener("change", (event) => {
+      const files = [...event.target.files].filter((file) => file.type.startsWith("image/"));
+      files.forEach((file) => photoFaces.push({ url: URL.createObjectURL(file), id: `photo-${photoFaces.length}` }));
+      if (files.length) {
+        makeGame();
+        showToast(`${files.length} photocard ${files.length === 1 ? "image" : "images"} added to your game.`);
+      }
+      event.target.value = "";
+    });
+    makeGame();
+  </script>
+</body>
+</html>
